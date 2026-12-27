@@ -3,7 +3,7 @@
 :root{
  --paper:#f8f8f2;--surface:#fffef9;--text:#1e312c;--body:#414d46;--muted:#636f67;--jade:#235d50;--deep:#164b40;--moss:#547765;--line:#dfe3da;--tint:#e9f0e8;--cin:#a34531;--soft:#f3f5ee;
  --font:Song,"Noto Serif SC","Songti SC",STSong,"SimSun",serif;--regular:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
- --width: min(84%,1240px);--bar:78px;--fs:21px;--r:16px;
+ --width: min(84%,1240px);--bar:78px;--fs:23px;--r:16px;
  color-scheme:light;font:16px/1.7 var(--regular);color:var(--text);background:var(--paper);text-rendering:optimizeLegibility;
 }
 *{box-sizing:border-box}
@@ -640,3 +640,35 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:460px){.canon-list a{font-size:14px}.canon-list .canon-line{font-size:13px}.witness .subtle{font-size:12px;gap:3px}}
 @media print{.witness{display:none}}
 
+
+/* 唐宋文人专栏与中老年友好阅读 */
+.literati-teaser{display:flex;align-items:center;gap:16px;margin-top:14px;padding:16px 20px;border:1px solid color-mix(in srgb,var(--moss) 38%,var(--line));border-radius:10px;background:linear-gradient(90deg,var(--tint),transparent);}
+.literati-teaser-link{font:650 18px/1.5 var(--font);color:var(--jade);white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.literati-teaser span{color:var(--muted);font-size:14px;line-height:1.7}
+.literati-note{padding:18px 22px;margin-bottom:22px;border-left:4px solid var(--jade);background:var(--tint);border-radius:0 10px 10px 0}
+.literati-note strong{font:650 19px/1.6 var(--font);color:var(--deep)}
+.literati-note p{margin-top:5px;color:var(--body);font-size:16px;line-height:1.9;max-width:72ch}
+.literati-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.literati-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:23px 25px;display:flex;flex-direction:column;min-height:265px}
+.literati-meta{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:11px;margin-bottom:14px}
+.literati-meta span{font-size:13px;color:var(--jade);background:var(--tint);padding:2px 8px;border-radius:4px}
+.literati-meta b{font:700 22px/1.4 var(--font);letter-spacing:.04em;color:var(--deep)}
+.literati-meta small{font-size:14px;color:var(--muted)}
+.literati-card blockquote{font:620 21px/1.85 var(--font);letter-spacing:.035em;color:var(--jade);margin:0 0 10px}
+.literati-card p{font-size:16px;line-height:1.95;color:var(--body);margin-bottom:16px}
+.literati-foot{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:auto;border-top:1px dashed var(--line);padding-top:12px}
+.literati-foot small{font-size:13px;line-height:1.6;color:var(--muted);max-width:68%}
+.literati-foot .enter{font-size:14px;flex:none}
+@media(max-width:800px){
+ .literati-teaser{display:block;padding:14px 16px}.literati-teaser-link{font-size:18px}.literati-teaser span{display:block;margin-top:4px}
+ .literati-grid{grid-template-columns:1fr;gap:13px}.literati-card{padding:18px 18px;min-height:0}.literati-card blockquote{font-size:20px;line-height:1.75}.literati-card p{font-size:16px}
+ .literati-meta b{font-size:20px}.literati-foot{align-items:flex-start;flex-direction:column;gap:8px}.literati-foot small{max-width:100%}
+ .literati-note{padding:15px 16px}.literati-note p{font-size:16px}
+}
+@media(max-width:640px){
+ :root{--fs:23px}
+ .literati-card blockquote{font-size:19px}.literati-card p{font-size:16px;line-height:1.9}
+}
+.font-global{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:36px;padding:0 7px;border-radius:7px;color:var(--jade);font-size:15px;font-weight:650;border:1px solid var(--line);background:var(--surface)}
+.font-global:hover{background:var(--tint);border-color:var(--moss)}
+@media(max-width:640px){.font-global{min-width:38px;height:34px;font-size:14px;padding:0 5px}}

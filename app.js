@@ -30,7 +30,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const act=(op,label,style='',attrs='')=>`<button type="button" data-op="${op}" class="${style}" ${attrs}>${label}</button>`;
 const ico=(op,name,title,size=20,selected=false)=>act(op,icon(name,size,selected),'icon-btn'+(selected?' selected':''),`aria-label="${title}" title="${title}"`);
 const link=(to,label,style='')=>`<a class="${style}" href="#${to}">${label}</a>`;
-const blank=()=>({done:[],checks:{},stars:[],notes:{},last:0,mode:'bilingual',size:21,dark:false});
+const blank=()=>({done:[],checks:{},stars:[],notes:{},last:0,mode:'bilingual',size:23,dark:false});
 let durable=true;
 function validate(x){
  if(!x||!Array.isArray(x.done)||!Array.isArray(x.stars)||!x.notes||typeof x.notes!=='object'||!x.checks)throw Error('format');
@@ -42,7 +42,7 @@ function validate(x){
   if(n!==undefined){if(!n||typeof n.text!=='string'||!Number.isFinite(n.time)||Math.abs(n.time)>8640000000000000)throw Error();z.notes[i]={text:n.text,time:n.time}}
   if(i&&x.checks[i]){if(!Array.isArray(x.checks[i]))throw Error();z.checks[i]=[...new Set(x.checks[i].filter(n=>Number.isInteger(n)&&n>=0&&n<3))]}
  }
- z.last=ok(x.last)?x.last:0;z.dark=x.dark===true;z.size=[17,19,21,23,25,27,29].includes(x.size)?x.size:21;
+ z.last=ok(x.last)?x.last:0;z.dark=x.dark===true;z.size=[17,19,21,23,25,27,29].includes(x.size)?x.size:23;
  z.mode=['plain','bilingual','modern'].includes(x.mode)?x.mode:'bilingual';
  return z
 }
@@ -60,7 +60,23 @@ function save(){
 }
 const theme=()=>{document.documentElement.dataset.theme=S.dark?'dark':'light';document.documentElement.style.setProperty('--fs',S.size+'px');$('meta[name=theme-color]').content=S.dark?'#15211e':'#f8f8f1'};
 const subjects={dharma:'祖师注疏',case:'禅门公案',poem:'诗文赏读',thought:'中西哲思',history:'文史互读',science:'科学视角'};
-const sections={essay:'诗意串讲',...subjects};
+const sections={essay:'诗意串讲',tangsong:'唐宋文人',...subjects};
+const TANG_SONG=[
+ {author:'王维',dynasty:'唐',work:'《终南别业》',quote:'行到水穷处，坐看云起时。',read:'世称王维为“诗佛”，这是后世的概括。此句先写走到水尽，再写坐看云起，把行路转成观照，可与“应无所住”作文学上的对读。',source:'王维《终南别业》；《旧唐书·王维传》',day:4},
+ {author:'王维',dynasty:'唐',work:'《鹿柴》',quote:'空山不见人，但余钟磬音。',read:'不见其人而闻其声，正好与经中“若以音声求我”互相提醒。诗句是诗句，佛法是佛法，先辨清两者，再看空寂如何进入语言。',source:'王维《鹿柴》',day:26},
+ {author:'寒山',dynasty:'唐',work:'《寒山诗》',quote:'吾心似秋月，碧潭清皎洁。无物堪比伦，教我如何说。',read:'寒山诗在禅门流传很广。这里读的是传世诗句，不把寒山的传奇身世当作确证。可从“不可比”“不可说”回看般若语言的限度。',source:'《寒山诗》；《景德传灯录》所载寒山事迹仅作旁证',day:7},
+ {author:'白居易',dynasty:'唐',work:'《赋得古原草送别》',quote:'野火烧不尽，春风吹又生。',read:'草木有荣枯，诗句写的是生命经验。把它放在般若旁边读，宜问“生灭”能否被执成一个固定的我”，不要把诗句硬解释成经文。',source:'白居易《赋得古原草送别》',day:18},
+ {author:'杜甫',dynasty:'唐',work:'《茅屋为秋风所破歌》',quote:'安得广厦千万间，大庇天下寒士俱欢颜，风雨不动安如山。',read:'从自己的破屋想到天下寒士，关怀由一身推向众人。它与菩萨行有相近的慈悲方向，仍属于文学比较阅读。',source:'杜甫《茅屋为秋风所破歌》',day:3},
+ {author:'柳宗元',dynasty:'唐',work:'《江雪》',quote:'千山鸟飞绝，万径人踪灭。孤舟蓑笠翁，独钓寒江雪。',read:'极静的景象里仍有一位持竿的人。可把“独处”与“无住”放在一起慢读，也可只把它当作一幅寒江图，不急着求一个教义答案。',source:'柳宗元《江雪》',day:14},
+ {author:'刘禹锡',dynasty:'唐',work:'《秋词》其一',quote:'晴空一鹤排云上，便引诗情到碧霄。',read:'同是秋景，刘禹锡不取衰飒而取开阔。读经时也可观察自己的取相方式，看看同一境遇为何会生出不同的心。',source:'刘禹锡《秋词》其一',day:5},
+ {author:'苏轼',dynasty:'宋',work:'《赠东林总长老》',quote:'溪声便是广长舌，山色岂非清净身；夜来八万四千偈，他日如何举似人。',read:'这是宋代文人直接以佛法语汇写山水的名句。它写“听见”与“看见”都可成为说法，却又以末句留下不可尽说的余地。',source:'苏轼《赠东林总长老》',day:26},
+ {author:'苏轼',dynasty:'宋',work:'《题西林壁》',quote:'横看成岭侧成峰，远近高低各不同。不识庐山真面目，只缘身在此山中。',read:'视角一换，所见即变。把它与“凡所有相，皆是虚妄”并读时，重点在反省自己的观看位置，不是说山景等同于空性。',source:'苏轼《题西林壁》',day:5},
+ {author:'苏轼',dynasty:'宋',work:'《庐山烟雨》（常传苏轼）',quote:'庐山烟雨浙江潮，未到千般恨不消。到得还来别无事，庐山烟雨浙江潮。',read:'初闻向往，亲到平常，回头仍是烟雨潮声。它很适合放在“不可得”旁边，体会期待、抵达和回望怎样改变。',source:'常见传本作苏轼，作者归属有争议',day:18},
+ {author:'苏轼',dynasty:'宋',work:'《前赤壁赋》',quote:'寄蜉蝣于天地，渺沧海之一粟。哀吾生之须臾，羡长江之无穷。',read:'赋中既有无常的感喟，也有由变与不变展开的自我安顿。可与经中“过去心、现在心、未来心”相互发问，不把两套思想混成一句。',source:'苏轼《前赤壁赋》',day:18},
+ {author:'黄庭坚',dynasty:'宋',work:'《寄黄几复》',quote:'桃李春风一杯酒，江湖夜雨十年灯。',read:'十年灯火把时间的重量照出来。读“三心不可得”时，旧友、旧事虽不可重取，仍能在当下的记忆里被看见。',source:'黄庭坚《寄黄几复》',day:18},
+ {author:'王安石',dynasty:'宋',work:'《游褒禅山记》',quote:'唐浮图慧褒始舍于其址，而卒葬之；以故其后名之曰褒禅。',read:'王安石从一位唐代高僧慧褒写起，后来又说“尽吾志也而不能至者，可以无悔矣”。这是宋人把佛寺遗址、游观经验和自我反省合在一起的文章。',source:'王安石《游褒禅山记》',day:1},
+ {author:'陆游',dynasty:'宋',work:'《游山西村》',quote:'山重水复疑无路，柳暗花明又一村。',read:'行路的转折可作修学的比喻，但不必把每一处景物都解成佛理。先欣赏诗的明暗与顿挫，再回到“应无所住”的行动感。',source:'陆游《游山西村》',day:4}
+];
 const srcNames={T33n1701:'唐 · 宗密《金刚般若经疏论纂要》',T25n1511:'天亲《金刚般若波罗蜜经论》',T33n1699:'隋 · 吉藏《金刚般若疏》',T48n2005:'宋 · 无门慧开《无门关》',T48n2008:'《六祖大师法宝坛经》',T48n2003:'《碧岩录》',T30n1564:'龙树《中论》'};
 function refLine(ref){
  let [id,where]=ref.split(' '),label=srcNames[id],loc=Number(where.slice(0,4))+where[4]+Number(where.slice(5));
@@ -70,7 +86,7 @@ const source=`<a href="https://zh.wikisource.org/zh-hans/金剛般若波羅蜜�
 const nav=[['home','首页'],['read','经文研读'],['plan','学习计划'],['explore','延伸阅读'],['notes','我的笔记']];
 const brand=`<img src="assets/lotus.svg" alt="" width="42" height="40">般若书房`;
 function header(){
- $('#header').innerHTML=`<div class="wrap bar">${link('home',brand,'brand')}<nav aria-label="主导航" id="nav">${nav.map(([key,title])=>`<a href="#${key}" ${route===key||key==='read'&&['full','words'].includes(route)?'aria-current="page"':''}>${title}</a>`).join('')}</nav><div class="tools">${ico('find','search','搜索全站',22)}<i></i>${ico('theme',S.dark?'sun':'moon',S.dark?'切换日间模式':'切换夜间模式',21)}${act('menu',icon('menu',24),'icon-btn menu-btn','aria-controls="nav" aria-expanded="false" aria-label="展开导航"')}</div></div>`;
+ $('#header').innerHTML=`<div class="wrap bar">${link('home',brand,'brand')}<nav aria-label="主导航" id="nav">${nav.map(([key,title])=>`<a href="#${key}" ${route===key||key==='read'&&['full','words'].includes(route)?'aria-current="page"':''}>${title}</a>`).join('')}</nav><div class="tools">${ico('find','search','搜索全站',22)}${act('larger','字大','font-global','aria-label="增大阅读字号" title="增大阅读字号"')}<i></i>${ico('theme',S.dark?'sun':'moon',S.dark?'切换日间模式':'切换夜间模式',21)}${act('menu',icon('menu',24),'icon-btn menu-btn','aria-controls="nav" aria-expanded="false" aria-label="展开导航"')}</div></div>`;
  $('#footer').innerHTML=`<div class="wrap foot"><div>${link('home','般若书房')}<span>金刚般若波罗蜜经</span></div><div>${link('words','名相辞典')}${link('full','通读全经')}${act('about','版本与出处')}${act('backup','数据备份')}</div></div>`;
 }
 const lines=[
@@ -116,7 +132,7 @@ function home(){
  <section class="panel daily" id="daily" aria-live="polite">${daily()}</section>
  </div>
  <section class="catalog"><div class="row-title"><h2>${icon('book',25)}经文目录</h2>${link('read','全部三十二分 '+icon('next',16),'subtle')}</div><div class="tiles">${tiles(D.slice(0,8))}</div></section>
- <section class="shelf"><div class="row-title"><h2>${icon('library',24)}延伸阅读</h2>${link('explore/essay','三十二篇诗意串讲 '+icon('next',16),'subtle')}</div><div class="bookmarks">${Object.entries(subjects).map(([k,v])=>link('explore/'+k,v)).join('')}</div></section>
+ <section class="shelf"><div class="row-title"><h2>${icon('library',24)}延伸阅读</h2>${link('explore/essay','三十二篇诗意串讲 '+icon('next',16),'subtle')}</div><div class="bookmarks">${Object.entries(subjects).map(([k,v])=>link('explore/'+k,v)).join('')}</div><div class="literati-teaser">${link('explore/tangsong','唐宋文人 · 诗与佛学 '+icon('next',16),'literati-teaser-link')}<span>王维、白居易、杜甫、苏轼、黄庭坚、王安石等十三位文人的诗文对读</span></div></section>
  </div>`
 }
 function heading(name,info,tools=''){
@@ -233,15 +249,21 @@ function glossary(){
  return heading('名相辞典','按经文顺序整理，一词多处出现时可对照不同语境。',link('read','返回研读','btn little'))+`<div class="wrap space">${inputSearch('word-filter','查找名相或释义')}<div class="lex-grid" id="dictionary">${words()}</div></div>`
 }
 function titleOf(c,k){return k==='dharma'?srcNames[c[k][0].split(' ')[0]]:k==='case'?c[k][1]:c[k][0]}
+function tangSongIndex(q=''){
+ const hits=TANG_SONG.filter(x=>contains([x.author,x.dynasty,x.work,x.quote,x.read,x.source].join(''),q));
+ if(!hits.length)return empty('没有找到相关文人或诗句，可以试试“苏轼”“王维”或“空山”。');
+ return `<div class="literati-note"><strong>怎样读这一栏</strong><p>这里选的是唐宋文人的诗文原句，再配本站的佛法对读。原句、作者自己的佛学见解、后人的称誉和本站联想，分开来看更稳妥。</p></div><div class="literati-grid">${hits.map(x=>`<article class="literati-card"><div class="literati-meta"><span>${x.dynasty}</span><b>${x.author}</b><small>${x.work}</small></div><blockquote>${x.quote}</blockquote><p>${x.read}</p><div class="literati-foot"><small>${x.source}</small>${link('read/'+x.day,'回到第 '+x.day+' 分 '+icon('next',14),'enter')}</div></article>`).join('')}</div>`;
+}
 function exploreRows(q=''){
  let k=Object.hasOwn(sections,part)?part:'dharma';
  if(k==='essay')return essayIndex(q);
+ if(k==='tangsong')return tangSongIndex(q);
  let a=D.filter(c=>contains(c.title+c.number+c[k].join('')+titleOf(c,k),q));
  return a.length?a.map(c=>`<section class="item"><div class="itemline">${link('read/'+c.day+'/'+k,c.title+icon('next',14),'enter') }${ico('copyitem:'+c.day+':'+k,'copy','复制本条',17)}</div>${feature(c,k).replace(/ id="[a-z]+"/,'')}</section>`).join(''):empty('本栏没有匹配内容，可试试右上角的全站搜索。')
 }
 function explore(){
  let k=Object.hasOwn(sections,part)?part:'dharma';
- let intro={essay:'三十二篇串讲，从一句经文读到古注、诗文与哲思。点开篇名即可对读原译。',dharma:'原典摘句下附本站解读。点击出处可在线查阅藏经原文。',case:'依《无门关》《坛经》《碧岩录》等重述，作为参究的线索。',poem:'一分一诗文，借古人的眼光，回看当日经句。',thought:'比较中西思想家提出的问题，保留各家不同的答案。',history:'从史传、文学和实物文献，读见经句之外的人与事。',science:'借研究方法和观察练习思考。这里的类比不作为佛法的科学论证。'};
+ let intro={essay:'三十二篇串讲，从一句经文读到古注、诗文与哲思。点开篇名即可对读原译。',tangsong:'从唐宋文人的诗、词、散文和佛学语汇出发，读他们怎样面对空寂、无常、慈悲与观看。原句与本站联想分栏呈现。',dharma:'原典摘句下附本站解读。点击出处可在线查阅藏经原文。',case:'依《无门关》《坛经》《碧岩录》等重述，作为参究的线索。',poem:'一分一诗文，借古人的眼光，回看当日经句。',thought:'比较中西思想家提出的问题，保留各家不同的答案。',history:'从史传、文学和实物文献，读见经句之外的人与事。',science:'借研究方法和观察练习思考。这里的类比不作为佛法的科学论证。'};
  return heading('延伸阅读','沿着一首诗、一则公案或一个问题，走回经文。',link('words',icon('library',18)+'名相辞典','btn little'))+`<div class="wrap space"><div class="subtabs">${Object.entries(sections).map(([key,name])=>link('explore/'+key,name,key===k?'active':'')).join('')}</div>
  <div class="flex tools-row"><p class="muted">${intro[k]}</p>${inputSearch('x-filter','搜索本栏')}</div><div class="explore-grid${k==='essay'?' anthology':''}" id="results">${exploreRows()}</div></div>`
 }
@@ -370,6 +392,10 @@ function search(q){
   let item=link('read/'+c.day+(key?'/'+key:''),`<span>${c.title}　<em>${k}</em></span><p>${start?'…':''}${hi}${start+85<t.length?'…':''}</p>`,'hit');
   results.push({item,rank:matchAll?0:title&&contains(title,q)?1:k==='经文'?2:k==='注释'?3:4});count++
  }
+ for(let t of TANG_SONG){
+  const text=t.author+' '+t.work+' '+t.quote+' '+t.read+' '+t.source;
+  if(contains(text,q)){results.push({item:link('explore/tangsong',`<span>${esc(t.author)}　<em>唐宋文人</em></span><p>${esc(t.quote)}</p>`,'hit'),rank:contains(t.author,q)?1:4});count++}
+ }
  for(let c of D){
   const verse=c.paras.findIndex(p=>contains(p,q)),modern=c.translation.findIndex(p=>contains(p,q));
   const byTitle=contains(c.title+c.number,q)||q.trim()===String(c.day);
@@ -394,7 +420,7 @@ const about=()=>popup('版本与出处',`<div class="information"><h3>金刚般�
 <p>本书第二十一分保留从“尔时，慧命须菩提”到“是名众生”的六十二字。这一问答见于《大正藏》本第 751 页下栏第 16 至 19 行。唐代宗密《疏论纂要》在“是名说法”后转入下一问，未列出这一段。校读可参考<a href="https://cbetaonline.dila.edu.tw/zh/T0235" target="_blank" rel="noreferrer">《大正藏》第八册第235号 ↗</a>，各本个别字句有别。</p>
 <h3>怎样读译注</h3><p>白话译文是本站依经文所作的释义译，适当补出问答中省略的意思。“即非”等处依不执自性的角度译出，提供一种入门读法。“诗意串讲”选取本分经句，配一句今译和散文解读。串讲中的场景、联想和设问为本站创作。白话、串讲、导读、课题及延伸解说均由 AI 辅助编写，未经宗教机构审订。</p>
 <p>祖师注疏按《大正藏》标注经号与页、栏、行，底本参照 CBETA 电子佛典集成，节引处转为简体。所标位置为相关原文起行或邻近上下文，后附本站理解。公案为禅籍记述的节写，供参究，不据以断定历史细节。</p>
-<p>诗文采用常见传本，异文从通行读法。哲学、文史和科学栏目是编者的比较阅读，不能视为所列人物对《金刚经》的直接评论或科学证明。外部原典链接需联网查看。</p>
+<p>诗文采用常见传本，异文从通行读法。新增“唐宋文人”栏收录王维、白居易、杜甫、苏轼等人的诗文原句，配以本站的佛法对读。作者是否直接研究《金刚经》、后世如何称誉，以及本站如何联想，分栏说明；个别传诗已标注归属有争议。哲学、文史和科学栏目是编者的比较阅读，不能视为所列人物对《金刚经》的直接评论或科学证明。外部原典链接需联网查看。</p>
 <h3>书房与数据</h3><p>本地阅读，无需注册。进度、笔记、收藏保存在当前浏览器，可导出和导入。水墨山景、荷花与印章为本站绘制。题字使用马善政毛笔楷书，正文使用思源宋体的 Noto Serif SC 版本，均依 SIL 开放字体许可使用。</p></div>`);
 const backup=()=>popup('数据备份',`<div class="information"><p>备份包含研习进度、收藏、个人笔记、阅读设置。可用备份文件在另一台设备或浏览器上恢复。</p>
  <div class="save-row">${act('json',icon('download',18)+'导出完整备份','btn primary little')}${act('markdown',icon('note',18)+'导出笔记文稿','btn little',Object.keys(S.notes).length?'':'disabled')}</div>
@@ -453,7 +479,7 @@ function operate(val,el){
   case 'jump':chapterMenu();break;
   case 'excerpt':excerptDialog();break;
   case 'addclip':takeExcerpt();break;
-  case 'find':popup('搜索书房',inputSearch('lookup','搜索经文、译注、公案、人物或笔记')+'<div id="hits">'+help()+'</div>','search-pop');break;
+  case 'find':popup('搜索书房',inputSearch('lookup','搜索经文、译注、公案、人物或唐宋文人')+'<div id="hits">'+help()+'</div>','search-pop');break;
   case 'hint':$('#lookup').value=arg;$('#hits').innerHTML=search(arg);$('#lookup').focus();break;
   case 'swap':heroQuote=(heroQuote+1)%lines.length;$('#daily').innerHTML=daily();break;
   case 'copyquote':{let [x,a,b]=lines[heroQuote];copy(a+b+'\n——《金刚经》'+D[x-1].title);break}
