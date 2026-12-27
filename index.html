@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f8f1">
+<meta name="description" content="在般若书房研读《金刚经》三十二分。逐段白话译文、名相注释、历代注疏、禅门公案和诗文哲思，配有三十二天学习计划。">
+<title>金刚经研习 · 般若书房</title>
+<link rel="icon" href="assets/lotus.svg" type="image/svg+xml">
+<link rel="preload" href="assets/landscape.webp" as="image">
+<link rel="stylesheet" href="style.css">
+<script defer src="content.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.querySelector('main').focus()">跳到正文</a>
+<header id="header"></header>
+<main id="main" tabindex="-1"></main>
+<footer id="footer"></footer>
+<button class="clip-tool" type="button" data-op="excerpt" hidden>摘录到笔记</button>
+<dialog id="popup" aria-labelledby="pop-title"></dialog>
+<div id="notice" role="status" aria-live="polite"></div>
+<noscript>请开启浏览器的 JavaScript 来阅读经文及保存笔记。</noscript>
+</body>
+</html>
